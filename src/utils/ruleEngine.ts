@@ -224,18 +224,27 @@ function detectAndSplitCards(data: string[][]): string[][][] {
   for (const row of data) {
     const rowText = row.join('').trim();
     
-    if (rowText.startsWith('▶') || rowText.includes('调拨记录') || rowText.includes('配送记录') || rowText.includes('出库记录')) {
+    if (rowText.startsWith('▶') || rowText.includes('调拨记录') || rowText.includes('配送记录') || 
+        rowText.includes('出库记录') || rowText.includes('出库单') || rowText.includes('发货单') ||
+        rowText.includes('门店调拨') || rowText.includes('调拨单号') || rowText.includes('调拨单') ||
+        rowText.includes('单号') && rowText.length < 50) {
       if (currentCard.length > 0) {
         cards.push(currentCard);
       }
       currentCard = [row];
     } else if (currentCard.length > 0) {
       currentCard.push(row);
+    } else if (rowText.length > 0) {
+      currentCard.push(row);
     }
   }
 
   if (currentCard.length > 0) {
     cards.push(currentCard);
+  }
+
+  if (cards.length === 0 && data.length > 0) {
+    cards.push(data);
   }
 
   return cards;
@@ -276,7 +285,8 @@ function findSkuTableStart(card: string[][]): number {
   for (let i = 0; i < card.length; i++) {
     const row = card[i];
     const joined = row.join('').toLowerCase();
-    if (joined.includes('物品编码') || joined.includes('sku') || joined.includes('商品编码') || 
+    if (joined.includes('物品编码') || joined.includes('sku') || joined.includes('商品编码') ||
+        joined.includes('物料编码') || joined.includes('货品编码') || joined.includes('item') ||
         (row.some(cell => cell.toLowerCase().includes('编码') || cell.toLowerCase().includes('名称')) && 
          row.some(cell => cell.toLowerCase().includes('规格') || cell.toLowerCase().includes('数量')))) {
       return i;
